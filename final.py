@@ -57,5 +57,27 @@ X_word_full = word_vectorizer.fit_transform(x)
 X_char_full = char_vectorizer.fit_transform(x)
 X_full = hstack([X_word_full, X_char_full])
 
-final_model = LinearSVC(random_state=42)
+final_model = LinearSVC(random_state=42) #model
 final_model.fit(X_full, y)
+
+# testing
+
+hold_data = pd.read_csv("holdback_no_targets.csv")
+hold_data["samples"] = hold_data["samples"].apply(clean_text)
+
+x_word = word_vectorizer.transform(hold_data["samples"])
+x_char = char_vectorizer.transform(hold_data["samples"])
+
+xh_test = hstack([x_word, x_char])
+
+preds = final_model.predict(xh_test) #prediction of holdback data
+
+
+submission =pd.DataFrame({
+    "id": hold_data["id"],
+    "targets":preds
+})
+
+submission.to_csv("predictions_Nithin_1814941.csv", index=False)
+
+
